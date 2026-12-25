@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f1eee7">
+  <meta name="description" content="Classic rotary embossing vinyl label maker. Spin the wheel or type, press to emboss, cut, and export transparent PNG or A4 print sheets offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Emboss Label">
+  <meta property="og:description" content="Classic rotary embossing vinyl label maker. Spin the wheel or type, press to emboss, cut, and export transparent PNG or A4 print sheets offline.">
+  <title>Emboss Label</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./sound.js"></script>
+  <script defer src="./emboss-render.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle">Emboss Label</strong>
+        <span class="meta-ver" dir="ltr"><small id="version"></small><small class="beta-tag"> · Beta</small><small class="author-tag"> by TaiOne</small></span>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorNotice">Something went wrong. You can reload or reset saved preferences.</span>
+      <div class="error-actions">
+        <button id="errorReload" type="button" data-text="reloadBtn">Reload</button>
+        <button id="errorReset" type="button" data-text="resetPrefsBtn">Reset</button>
+      </div>
+    </div>
+
+    <!-- Hero Embossed Vinyl Tape Stage -->
+    <section class="bench" aria-label="Tape preview">
+      <div class="tape-stage" dir="ltr">
+        <div class="nozzle-slot" aria-hidden="true">
+          <div class="nozzle-jaw top-jaw"></div>
+          <div class="nozzle-jaw bot-jaw"></div>
+          <span class="nozzle-mark">9mm</span>
+        </div>
+        <canvas id="tapeCanvas" role="img" aria-label="Embossed vinyl tape preview"></canvas>
+      </div>
+
+      <div class="bench-meta">
+        <div class="metrics" dir="ltr">
+          <span id="lengthReadout" class="mono">0.0 mm</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span class="mono"><span id="countReadout">0</span> <span data-text="chars">chars</span></span>
+        </div>
+        <div class="swatch-row" role="radiogroup" aria-label="Tape color" id="colorGroup">
+          <button type="button" class="swatch" data-color="black" aria-label="Matte black" aria-checked="true" role="radio"><span class="swatch-dot sw-black"></span></button>
+          <button type="button" class="swatch" data-color="red" aria-label="Vintage red" aria-checked="false" role="radio"><span class="swatch-dot sw-red"></span></button>
+          <button type="button" class="swatch" data-color="green" aria-label="Army green" aria-checked="false" role="radio"><span class="swatch-dot sw-green"></span></button>
+          <button type="button" class="swatch" data-color="navy" aria-label="Navy blue" aria-checked="false" role="radio"><span class="swatch-dot sw-navy"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower Tactile Workspace -->
+    <div class="deck">
+      <!-- Direct Input + Export Bar -->
+      <div class="controls-col">
+        <div class="input-row">
+          <input id="labelInput" type="text" maxlength="48" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Label text" placeholder="Type letters, numbers, or CJK…">
+          <button id="clearText" type="button" class="icon-btn" aria-label="Clear tape text">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="export-bar">
+          <button id="exportPng" type="button" class="action-chip primary-chip" aria-label="Export transparent PNG">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>
+            </svg>
+            <span data-text="exportPng">PNG</span>
+          </button>
+          <button id="openPrint" type="button" class="action-chip" aria-label="Open A4 print sheet">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="7" rx="1"/>
+            </svg>
+            <span data-text="printA4">A4 Print</span>
+          </button>
+          <button id="shareBtn" type="button" class="action-chip" aria-label="Share label link">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>
+            </svg>
+            <span data-text="share">Share</span>
+          </button>
+        </div>
+
+        <!-- Saved Cut Tray -->
+        <section class="tray" aria-label="Cut tray">
+          <div class="tray-head">
+            <span class="tray-title" data-text="trayTitle">Cut tray</span>
+            <span id="trayCount" class="mono tray-count" dir="ltr">0</span>
+          </div>
+          <div id="trayList" class="tray-list"></div>
+          <p id="trayEmpty" class="tray-empty" data-text="trayEmpty">Cut a label to collect it here for A4 printing.</p>
+        </section>
+      </div>
+
+      <!-- Rotary Embossing Wheel Console (Single-hand thumb zone) -->
+      <section class="wheel-col" aria-label="Rotary character wheel">
+        <div class="wheel-console" dir="ltr">
+          <div class="flank-btns left-flank">
+            <button id="spaceBtn" type="button" class="mech-btn" aria-label="Space">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 11v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+              </svg>
+              <span class="btn-sub" data-text="space">Space</span>
+            </button>
+            <button id="backspaceBtn" type="button" class="mech-btn" aria-label="Delete last">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zM13 10l4 4m0-4-4 4"/>
+              </svg>
+              <span class="btn-sub" data-text="backspace">Delete</span>
+            </button>
+          </div>
+
+          <div class="dial-wrap">
+            <div class="dial-readout" aria-live="polite" aria-atomic="true">
+              <span id="activeChar" class="dial-char mono">A</span>
+            </div>
+            <div class="dial-housing">
+              <div class="dial-pointer" aria-hidden="true"></div>
+              <canvas id="wheelCanvas" tabindex="0" role="slider" aria-label="Rotary character wheel" aria-valuemin="0" aria-valuemax="41" aria-valuenow="0" aria-valuetext="A"></canvas>
+              <button id="stampBtn" type="button" class="stamp-hub" aria-label="Emboss selected character">
+                <span class="stamp-glyph mono" id="stampGlyph">A</span>
+                <span class="stamp-word" data-text="stamp">STAMP</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flank-btns right-flank">
+            <button id="cutBtn" type="button" class="mech-btn cut-btn" aria-label="Cut label to tray">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="3"/>
+                <circle cx="6" cy="18" r="3"/>
+                <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
+              </svg>
+              <span class="btn-sub" data-text="cut">Cut</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Help & Preferences Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dlg-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <section class="prefs-box" aria-labelledby="prefsHeading">
+      <h3 id="prefsHeading" data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <span data-text="prefWidth">Tape width</span>
+        <div class="seg" role="group" aria-label="Tape width">
+          <button type="button" class="seg-btn" data-width="9" aria-pressed="true">9 mm</button>
+          <button type="button" class="seg-btn" data-width="12" aria-pressed="false">12 mm</button>
+        </div>
+      </div>
+      <div class="pref-row">
+        <span data-text="prefSound">Mechanical sound</span>
+        <div class="seg" role="group" aria-label="Mechanical sound">
+          <button type="button" class="seg-btn" data-sound="on" aria-pressed="true" data-text="soundOn">On</button>
+          <button type="button" class="seg-btn" data-sound="off" aria-pressed="false" data-text="soundOff">Off</button>
+        </div>
+      </div>
+      <p class="pref-note" data-text="prefSoundNote">On iPhone/iPad, turn off the silent switch to hear clicks.</p>
+      <div class="pref-row">
+        <span data-text="prefCraft">Emboss texture</span>
+        <div class="seg" role="group" aria-label="Emboss texture">
+          <button type="button" class="seg-btn" data-craft="subtle" aria-pressed="true" data-text="craftSubtle">Subtle</button>
+          <button type="button" class="seg-btn" data-craft="strong" aria-pressed="false" data-text="craftStrong">Worn</button>
+        </div>
+      </div>
+      <button id="clearTrayBtn" type="button" class="danger-link" data-text="clearTray">Clear cut tray</button>
+    </section>
+
+    <section class="guide-copy">
+      <h3 data-text="guideTitle">How to use</h3>
+      <p data-text="guideWheel"></p>
+      <p data-text="guideType"></p>
+      <p data-text="guideCut"></p>
+      <p data-text="guideExport"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="emboss-label.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <!-- web:online-only -->
+      <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+      <!-- /web:online-only -->
+    </footer>
+  </dialog>
+
+  <!-- A4 Label Sheet Print Preview Dialog -->
+  <dialog id="printDialog" class="print-dialog" aria-labelledby="printHeading">
+    <form method="dialog" class="dlg-head">
+      <h2 id="printHeading" data-text="printTitle">A4 Label Sheet</h2>
+      <button id="closePrint" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="print-toolbar">
+      <label class="ctrl-inline">
+        <span data-text="printCopies">Copies</span>
+        <select id="printCopies">
+          <option value="1">×1</option>
+          <option value="2">×2</option>
+          <option value="4">×4</option>
+        </select>
+      </label>
+      <label class="ctrl-check">
+        <input id="printGuides" type="checkbox" checked>
+        <span data-text="printGuides">Crop marks</span>
+      </label>
+      <div id="printPager" class="pager" hidden>
+        <button id="prevPage" type="button" aria-label="Previous page">‹</button>
+        <span id="pageLabel" class="mono" dir="ltr">1 / 1</span>
+        <button id="nextPage" type="button" aria-label="Next page">›</button>
+      </div>
+    </div>
+
+    <p id="printLiveHint" class="print-hint" data-text="printUsingLive" hidden></p>
+
+    <div class="a4-preview-wrap">
+      <canvas id="a4PreviewCanvas" aria-label="A4 label sheet preview"></canvas>
+    </div>
+
+    <p class="print-note" data-text="printNote"></p>
+
+    <div class="print-actions">
+      <button id="saveA4PngBtn" type="button" class="action-chip" data-text="saveA4Png">Save A4 PNG</button>
+      <button id="doPrintBtn" type="button" class="action-chip primary-chip" data-text="printBtn">Print A4</button>
+    </div>
+  </dialog>
+
+  <!-- Dedicated True-Scale A4 Print Output Container -->
+  <div id="printSheet" aria-hidden="true"></div>
+
+  <!-- Non-shifting Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
