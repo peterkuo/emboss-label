@@ -276,15 +276,28 @@
     const flashIndex = typeof options.flashIndex === 'number' ? options.flashIndex : -1;
     const flashAmount = options.flashAmount || 0;
     const forcedWidth = options.forcedWidth || 0;
+    const fitWidth = Boolean(options.fitWidth);
 
     const layout = measureTapeStrip(text, { widthMm, pxHeight, craft, ctx });
-    const stripW = forcedWidth > 0 ? Math.max(forcedWidth, layout.totalWidth) : layout.totalWidth;
+    let fitScale = 1;
+    if (fitWidth && forcedWidth > 0 && layout.totalWidth > forcedWidth) {
+      fitScale = forcedWidth / layout.totalWidth;
+    }
+    const stripW = fitScale < 1
+      ? layout.totalWidth
+      : (forcedWidth > 0 ? Math.max(forcedWidth, layout.totalWidth) : layout.totalWidth);
     const stripH = pxHeight;
     const cornerR = stripH * 0.13;
     const pxPerMm = layout.pxPerMm;
 
     ctx.save();
-    ctx.translate(x0, y0);
+    if (fitScale < 1) {
+      const yOffset = (stripH - stripH * fitScale) / 2;
+      ctx.translate(x0, y0 + yOffset);
+      ctx.scale(fitScale, fitScale);
+    } else {
+      ctx.translate(x0, y0);
+    }
 
     // Optional soft physical lift shadow beneath the plastic tape
     if (showShadow) {
@@ -449,8 +462,16 @@
     if (cursorIndex >= 0 && options.showCursor) {
       let cx = layout.padStart;
       if (layout.items.length) {
-        const last = layout.items[layout.items.length - 1];
-        cx = last.x + last.w + stripH * 0.08;
+        if (layout.items[0].isWholeRun) {
+          const run = layout.items[0];
+          cx = cursorIndex === 0 ? run.x - stripH * 0.04 : run.x + run.w + stripH * 0.08;
+        } else if (cursorIndex <= 0) {
+          cx = layout.padStart - stripH * 0.04;
+        } else {
+          const clamped = Math.min(cursorIndex, layout.items.length);
+          const prev = layout.items[clamped - 1];
+          cx = prev.x + prev.w + (clamped === layout.items.length ? stripH * 0.08 : stripH * 0.04);
+        }
       }
       ctx.save();
       ctx.strokeStyle = 'rgba(255,255,255,0.68)';
@@ -503,6 +524,13 @@
     for (const item of items) {
       for (let c = 0; c < copies; c++) expanded.push(item);
     }
+    let measureCtx = options.ctx || null;
+    if (!measureCtx && typeof document !== 'undefined') {
+      try {
+        const probe = document.createElement('canvas');
+        measureCtx = probe.getContext('2d');
+      } catch {}
+    }
     const maxW = A4_MM.width - A4_MM.margin * 2;
     const maxY = A4_MM.height - A4_MM.margin;
     const placements = [];
@@ -513,7 +541,12 @@
 
     for (const item of expanded) {
       const wMm = item.widthMm === 12 ? 12 : 9;
-      const m = measureTapeStrip(item.text || ' ', { widthMm: wMm, pxHeight: wMm * 8, craft: item.craft });
+      const m = measureTapeStrip(item.text || ' ', {
+        widthMm: wMm,
+        pxHeight: wMm * 8,
+        craft: item.craft,
+        ctx: measureCtx
+      });
       const stripWmm = Math.min(maxW, m.lengthMm);
       if (curX > A4_MM.margin && curX + stripWmm > A4_MM.margin + maxW) {
         curX = A4_MM.margin;
@@ -532,6 +565,7 @@
         yMm: curY,
         wMm: stripWmm,
         hMm: wMm,
+        clipped: m.lengthMm > maxW,
         item
       });
       curX += stripWmm + A4_MM.gapX;
@@ -569,10 +603,10 @@
     const pxPerMm = options.pxPerMm || 4;
     const cropMarks = options.cropMarks !== false;
     const targetPage = options.page || 0;
-    const plan = planA4Layout(items, options);
     canvas.width = Math.round(A4_MM.width * pxPerMm);
     canvas.height = Math.round(A4_MM.height * pxPerMm);
     const ctx = canvas.getContext('2d');
+    const plan = planA4Layout(items, { ...options, ctx });
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -601,6 +635,7 @@
         pxHeight: h,
         x, y,
         forcedWidth: w,
+        fitWidth: true,
         showShadow: false,
         peelTab: true,
         showCursor: false

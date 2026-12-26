@@ -10,7 +10,7 @@
 - 專案例外與細節見 [AGENTS.md](../AGENTS.md) 與 [KNOWLEDGE.md](KNOWLEDGE.md)。
 
 ## 檔案分工、資料保存、版本與快取機制
-- 核心檔案：`index.html`、`style.css`、`locales.js`（18 語）、`sound.js`（Web Audio 合成）、`emboss-render.js`（Canvas 2D 渲染／PNG／A4）、`app.js`、`site.js`、`download.js`、`versions.js`、`sw.js`、`version.js`（`v001`）。
+- 核心檔案：`index.html`、`style.css`、`locales.js`（18 語）、`sound.js`（Web Audio 合成）、`emboss-render.js`（Canvas 2D 渲染／PNG／A4）、`app.js`、`site.js`、`download.js`、`versions.js`、`sw.js`、`version.js`（`v002`）。
 - 儲存鍵：`emboss-label.language`、`emboss-label.state`（`schemaVersion: 1`，含目前文字、色帶顏色、寬度、音效、壓紋強度與已剪暫存盤）。
 - 快取隔離：瀏覽器自動查版（`webapp:<scope>:browser`），主畫面獨立版手動更新（`webapp:<scope>:manual`），單檔離線版 `offline.html` 固定版本無更新碼。
 
@@ -52,11 +52,14 @@ node tools/publish-app.mjs emboss-label --publish --queue
 - `robots.txt`、`sitemap.xml` 已備妥。
 
 ## 已測項目與結果、實機待測項目
-- `node tools/prepare-preview.mjs`：`Preview v001`（`offline.html` 與原始碼完全一致）。
-- `node --test tools/verify.mjs`：**22/22 pass, 0 fail**（含 18 語完整性、離線單檔零外連、SW 快取隔離、GoatCounter、歷史封存防護、互動控件配線、`emboss-render.js` Latin/CJK 與 A4 邊界、`sound.js` 無 keep-alive 迴圈）。
+- **v002 修繕摘要（依 `docs/REVIEW.md`）**：
+  1. `emboss-render.js`：`planA4Layout()` 改用真實離屏／傳入 `ctx` 實測 `measureTapeStrip()`，修復 CJK／全寬字／阿拉伯文 A4 排版寬度誤差；`drawTapeStrip()` 新增 `fitWidth` 等比縮放夾限保護（避免超長標籤衝出 186mm 裁切線與紙邊）並落實真實 `cursorIndex` 繪製。
+  2. `app.js`：首次按 `STAMP` / `Space` 前於 `!state.isDirty` 先清空示範字（避免誤接成「咖啡豆A」）；`finishWheelDrag()` 加入 70ms 停指慣性歸零；`#labelInput` 支援 `Enter` 快捷剪下與中間插字游標同步；`MAX_LEN` 上限補 Toast 提示；清空狀態長度讀數顯示 `0.0 mm`；剪斷（Cut）後自動清空色帶進入下一條（Undo 同時還原色帶文字與移除托盤項目）；新增「複製 PNG（`ClipboardItem`）」按鈕與自動降級下載；`#shareBtn` 剪貼簿失敗改用 `execCommand('copy')` + 可讀長停留換行 Toast；Toast 升級 Top Layer `popover="manual"`（R098）。
+  3. `index.html` / `style.css` / `locales.js`：手機版（≤780px）色帶預覽區 `.bench` 吸頂且 `.input-row` 緊接預覽下方（消除虛擬鍵盤盲打）；降噪 `.cut-btn` 紅塊為機身深鐵灰配霧面紅線點綴；`.export-bar` 改為 2×2 四鍵（複製 PNG / 下載 PNG / A4 列印 / 分享）；`.tray-mini` 升至 44px 熱區（R100）；長色帶增加左右可滑動漸層提示；18 語系補齊全部新增鍵值。
+- `node tools/prepare-preview.mjs`：`Preview v002`（`offline.html` 與原始碼完全一致）。
+- `node --test tools/verify.mjs`：**22/22 pass, 0 fail**（含 `planA4Layout` 真實 `ctx` 量測與超長標籤夾限新單測）。
 - `node tools/stability-lint.mjs emboss-label`：**PASS (0 error(s), 0 warn(s))**。
 - `node tools/stability-smoke.mjs emboss-label`：**PASS (5/5 gates)**。
-- 無頭 Edge CDP 互動與截圖複驗（桌面 `1280×800`、手機 `390×844`、`de` 最長字、`ar` RTL、`file://` `offline.html`）：**0 console.error、0 pageerror、無水平溢位**；已視覺確認霧面四色浮雕光影、轉盤棘輪與即時鎖定 `STAMP`、`localStorage` 重載還原、A4 預覽零捲軸與裁切線。
 - 待實機驗收：iPhone／iPad 實體靜音鍵與觸控旋轉手感、Safari 主畫面安裝、實體印表機 100% 縮放 A4 列印。
 
 ## 已知限制與下一步

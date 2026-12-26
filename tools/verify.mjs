@@ -364,6 +364,17 @@ test('emboss renderer measures Latin/CJK tapes and plans bounded A4 pages', () =
     assert.ok(p.xMm + p.wMm <= plan.pageMm.width - plan.pageMm.margin + 0.01);
     assert.ok(p.yMm + p.hMm <= plan.pageMm.height - plan.pageMm.margin + 0.01);
   }
+  // Real ctx measurement & long-strip clamping
+  let measuredCalls = 0;
+  const fakeCtx = {
+    font: '',
+    measureText(s) { measuredCalls++; return { width: s.length * 60 }; }
+  };
+  const longPlan = renderer.planA4Layout([{ text: 'W'.repeat(48), color: 'black', widthMm: 12 }], { ctx: fakeCtx });
+  assert.ok(measuredCalls > 0);
+  assert.equal(longPlan.placements.length, 1);
+  assert.ok(longPlan.placements[0].wMm <= longPlan.pageMm.width - longPlan.pageMm.margin * 2 + 0.01);
+  assert.equal(longPlan.placements[0].clipped, true);
 });
 
 test('sound synthesizer contains zero silent keep-alive loops', () => {

@@ -86,11 +86,18 @@
         </div>
 
         <div class="export-bar">
-          <button id="exportPng" type="button" class="action-chip primary-chip" aria-label="Export transparent PNG">
+          <button id="copyPng" type="button" class="action-chip primary-chip" aria-label="Copy transparent PNG to clipboard">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-text="copyPng">Copy PNG</span>
+          </button>
+          <button id="exportPng" type="button" class="action-chip" aria-label="Export transparent PNG">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>
             </svg>
-            <span data-text="exportPng">PNG</span>
+            <span data-text="exportPng">Save PNG</span>
           </button>
           <button id="openPrint" type="button" class="action-chip" aria-label="Open A4 print sheet">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -282,8 +289,8 @@
   <!-- Dedicated True-Scale A4 Print Output Container -->
   <div id="printSheet" aria-hidden="true"></div>
 
-  <!-- Non-shifting Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <!-- Non-shifting Top Layer Toast (R098) -->
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>

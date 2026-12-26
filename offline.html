@@ -206,6 +206,29 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   padding-inline: 0;
 }
 
+.tape-stage::before,
+.tape-stage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  z-index: 1;
+}
+.tape-stage::before {
+  left: 34px;
+  background: linear-gradient(90deg, rgba(34,37,35,0.16), transparent);
+}
+.tape-stage::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(34,37,35,0.16), transparent);
+}
+.tape-stage[data-can-pan-left="1"]::before { opacity: 1; }
+.tape-stage[data-can-pan-right="1"]::after { opacity: 1; }
+
 .nozzle-slot {
   position: relative;
   z-index: 2;
@@ -358,7 +381,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Export Strip */
 .export-bar {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -462,8 +485,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   flex-shrink: 0;
 }
 .tray-mini {
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 8px;
   border-radius: 8px;
   background: var(--surface);
@@ -515,13 +538,17 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 .cut-btn {
-  background: linear-gradient(180deg, #b33831 0%, #86231d 100%);
-  border-color: #5b1511;
-  box-shadow: 0 3px 0 #47100c, inset 0 1px 0 rgba(255,255,255,0.24);
-  min-height: 112px;
+  background: linear-gradient(180deg, #434744 0%, #2d312e 100%);
+  border-color: #181a19;
+  border-top: 2px solid #b33831;
+  box-shadow: 0 3px 0 #151716, inset 0 1px 0 rgba(255,255,255,0.14);
+  min-height: 92px;
+}
+.cut-btn svg {
+  color: #e67c74;
 }
 .cut-btn:active:not(:disabled) {
-  box-shadow: 0 1px 0 #47100c;
+  box-shadow: 0 1px 0 #151716;
 }
 
 .btn-sub {
@@ -828,13 +855,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; backgr
   margin-top: 10px;
 }
 
-/* Toast (non-shifting overlay) */
+/* Toast (non-shifting Top Layer overlay, R098) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
-  z-index: 40;
+  z-index: 9999;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -845,10 +873,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; backgr
   font-size: 0.88rem;
   font-weight: 500;
   box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-  max-width: min(92vw, 24rem);
+  max-width: min(92vw, 26rem);
   white-space: nowrap;
 }
+.toast.toast-wrap {
+  white-space: normal;
+  word-break: break-all;
+  border-radius: 14px;
+  user-select: text;
+}
 .toast[hidden] { display: none; }
+.toast:popover-open { display: flex; }
 .toast-undo {
   min-height: 30px;
   min-width: auto;
@@ -858,16 +893,29 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; backgr
   color: #fff;
   font-size: 0.82rem;
   font-weight: 600;
+  flex-shrink: 0;
 }
 .toast-undo[hidden] { display: none; }
 
 /* Responsive Mobile Portrait */
 @media (max-width: 780px) {
-  .deck {
-    grid-template-columns: 1fr;
+  .bench {
+    position: sticky;
+    top: max(6px, env(safe-area-inset-top, 0px));
+    z-index: 12;
   }
-  .wheel-col { order: 1; }
-  .controls-col { order: 2; }
+  .deck {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .controls-col {
+    display: contents;
+  }
+  .input-row { order: 1; }
+  .wheel-col { order: 2; }
+  .export-bar { order: 3; }
+  .tray { order: 4; }
   .wheel-console {
     padding: 14px 10px;
     gap: 6px;
@@ -877,7 +925,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; backgr
     min-height: 58px;
     padding: 6px 4px;
   }
-  .cut-btn { min-height: 104px; }
+  .cut-btn { min-height: 88px; }
   .dial-housing { width: min(56vw, 224px); }
 }
 
@@ -1015,11 +1063,18 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; backgr
         </div>
 
         <div class="export-bar">
-          <button id="exportPng" type="button" class="action-chip primary-chip" aria-label="Export transparent PNG">
+          <button id="copyPng" type="button" class="action-chip primary-chip" aria-label="Copy transparent PNG to clipboard">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-text="copyPng">Copy PNG</span>
+          </button>
+          <button id="exportPng" type="button" class="action-chip" aria-label="Export transparent PNG">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>
             </svg>
-            <span data-text="exportPng">PNG</span>
+            <span data-text="exportPng">Save PNG</span>
           </button>
           <button id="openPrint" type="button" class="action-chip" aria-label="Open A4 print sheet">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1209,13 +1264,13 @@ SOFTWARE.</pre></details>
   <!-- Dedicated True-Scale A4 Print Output Container -->
   <div id="printSheet" aria-hidden="true"></div>
 
-  <!-- Non-shifting Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <!-- Non-shifting Top Layer Toast (R098) -->
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1270,7 +1325,7 @@ const messages = {
     "cutLabel": "Cut label to tray",
     "dialLabel": "Rotary character wheel",
     "chars": "chars",
-    "exportPng": "PNG",
+    "exportPng": "Save PNG",
     "exportPngLabel": "Export transparent PNG",
     "printA4": "A4 Print",
     "printA4Label": "Open A4 print sheet",
@@ -1314,7 +1369,11 @@ const messages = {
     "undo": "Undo",
     "errorNotice": "Something went wrong. You can reload or reset saved preferences.",
     "reloadBtn": "Reload",
-    "resetPrefsBtn": "Reset"
+    "resetPrefsBtn": "Reset",
+    "copyPng": "Copy PNG",
+    "copyPngLabel": "Copy transparent PNG to clipboard",
+    "toastPngCopied": "Transparent PNG copied",
+    "toastMaxLen": "Reached 48-character limit"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1365,7 +1424,7 @@ const messages = {
     "cutLabel": "剪斷並收入暫存盤",
     "dialLabel": "輪轉選字轉盤",
     "chars": "字",
-    "exportPng": "PNG",
+    "exportPng": "下載 PNG",
     "exportPngLabel": "匯出高解析透明 PNG",
     "printA4": "A4 列印",
     "printA4Label": "開啟 A4 標籤紙列印排版",
@@ -1409,7 +1468,11 @@ const messages = {
     "undo": "復原",
     "errorNotice": "發生未預期錯誤，可重新載入或重設偏好設定。",
     "reloadBtn": "重新載入",
-    "resetPrefsBtn": "重設"
+    "resetPrefsBtn": "重設",
+    "copyPng": "複製 PNG",
+    "copyPngLabel": "複製透明 PNG 至剪貼簿",
+    "toastPngCopied": "已複製透明 PNG 貼紙",
+    "toastMaxLen": "已達 48 字上限"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1460,7 +1523,7 @@ const messages = {
     "cutLabel": "剪断并收入托盘",
     "dialLabel": "轮转选字转盘",
     "chars": "字",
-    "exportPng": "PNG",
+    "exportPng": "下载 PNG",
     "exportPngLabel": "导出高分辨率透明 PNG",
     "printA4": "A4 打印",
     "printA4Label": "打开 A4 标签纸排版",
@@ -1504,7 +1567,11 @@ const messages = {
     "undo": "撤销",
     "errorNotice": "发生意外错误，可重新加载或重置设置。",
     "reloadBtn": "重新加载",
-    "resetPrefsBtn": "重置"
+    "resetPrefsBtn": "重置",
+    "copyPng": "复制 PNG",
+    "copyPngLabel": "复制透明 PNG 到剪贴板",
+    "toastPngCopied": "已复制透明 PNG 贴纸",
+    "toastMaxLen": "已达 48 字上限"
   },
   "ja": {
     "name": "日本語",
@@ -1555,7 +1622,7 @@ const messages = {
     "cutLabel": "テープをカットしてトレイへ",
     "dialLabel": "文字ダイヤル",
     "chars": "文字",
-    "exportPng": "PNG",
+    "exportPng": "PNG保存",
     "exportPngLabel": "透過 PNG を保存",
     "printA4": "A4 印刷",
     "printA4Label": "A4 印刷シートを開く",
@@ -1599,7 +1666,11 @@ const messages = {
     "undo": "元に戻す",
     "errorNotice": "エラーが発生しました。再読み込みまたは設定リセットができます。",
     "reloadBtn": "再読み込み",
-    "resetPrefsBtn": "リセット"
+    "resetPrefsBtn": "リセット",
+    "copyPng": "PNGコピー",
+    "copyPngLabel": "透過 PNG をクリップボードにコピー",
+    "toastPngCopied": "透過 PNG をコピーしました",
+    "toastMaxLen": "48文字の上限に達しました"
   },
   "ko": {
     "name": "한국어",
@@ -1650,7 +1721,7 @@ const messages = {
     "cutLabel": "라벨 잘라 트레이에 담기",
     "dialLabel": "회전 문자 다이얼",
     "chars": "자",
-    "exportPng": "PNG",
+    "exportPng": "PNG 저장",
     "exportPngLabel": "투명 PNG 저장",
     "printA4": "A4 인쇄",
     "printA4Label": "A4 인쇄 시트 열기",
@@ -1694,7 +1765,11 @@ const messages = {
     "undo": "실행 취소",
     "errorNotice": "오류가 발생했습니다. 새로 고침하거나 설정을 초기화할 수 있습니다.",
     "reloadBtn": "새로 고침",
-    "resetPrefsBtn": "초기화"
+    "resetPrefsBtn": "초기화",
+    "copyPng": "PNG 복사",
+    "copyPngLabel": "투명 PNG를 클립보드에 복사",
+    "toastPngCopied": "투명 PNG 복사됨",
+    "toastMaxLen": "최대 48자 제한에 도달했습니다"
   },
   "es": {
     "name": "Español",
@@ -1745,7 +1820,7 @@ const messages = {
     "cutLabel": "Cortar a la bandeja",
     "dialLabel": "Rueda giratoria de caracteres",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Guardar PNG",
     "exportPngLabel": "Exportar PNG transparente",
     "printA4": "Imprimir A4",
     "printA4Label": "Abrir hoja A4",
@@ -1789,7 +1864,11 @@ const messages = {
     "undo": "Deshacer",
     "errorNotice": "Hubo un problema. Puedes recargar o restablecer las preferencias.",
     "reloadBtn": "Recargar",
-    "resetPrefsBtn": "Restablecer"
+    "resetPrefsBtn": "Restablecer",
+    "copyPng": "Copiar PNG",
+    "copyPngLabel": "Copiar PNG transparente al portapapeles",
+    "toastPngCopied": "PNG transparente copiado",
+    "toastMaxLen": "Límite de 48 caracteres alcanzado"
   },
   "pt": {
     "name": "Português",
@@ -1840,7 +1919,7 @@ const messages = {
     "cutLabel": "Cortar para a bandeja",
     "dialLabel": "Disco de caracteres",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Salvar PNG",
     "exportPngLabel": "Exportar PNG transparente",
     "printA4": "Imprimir A4",
     "printA4Label": "Abrir folha A4",
@@ -1884,7 +1963,11 @@ const messages = {
     "undo": "Desfazer",
     "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências.",
     "reloadBtn": "Recarregar",
-    "resetPrefsBtn": "Redefinir"
+    "resetPrefsBtn": "Redefinir",
+    "copyPng": "Copiar PNG",
+    "copyPngLabel": "Copiar PNG transparente para a área de transferência",
+    "toastPngCopied": "PNG transparente copiado",
+    "toastMaxLen": "Limite de 48 caracteres atingido"
   },
   "fr": {
     "name": "Français",
@@ -1935,7 +2018,7 @@ const messages = {
     "cutLabel": "Couper vers le bac",
     "dialLabel": "Molette de caractères",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Enregistrer PNG",
     "exportPngLabel": "Exporter en PNG transparent",
     "printA4": "Planche A4",
     "printA4Label": "Ouvrir l’aperçu A4",
@@ -1979,7 +2062,11 @@ const messages = {
     "undo": "Annuler",
     "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
     "reloadBtn": "Recharger",
-    "resetPrefsBtn": "Réinitialiser"
+    "resetPrefsBtn": "Réinitialiser",
+    "copyPng": "Copier PNG",
+    "copyPngLabel": "Copier le PNG transparent",
+    "toastPngCopied": "PNG transparent copié",
+    "toastMaxLen": "Limite de 48 caractères atteinte"
   },
   "de": {
     "name": "Deutsch",
@@ -2030,7 +2117,7 @@ const messages = {
     "cutLabel": "Etikett abschneiden",
     "dialLabel": "Zeichenwählrad",
     "chars": "Zch.",
-    "exportPng": "PNG",
+    "exportPng": "PNG speichern",
     "exportPngLabel": "Transparentes PNG speichern",
     "printA4": "A4-Druck",
     "printA4Label": "A4-Druckbogen öffnen",
@@ -2074,7 +2161,11 @@ const messages = {
     "undo": "Rückgängig",
     "errorNotice": "Ein Fehler ist aufgetreten. Neu laden oder zurücksetzen.",
     "reloadBtn": "Neu laden",
-    "resetPrefsBtn": "Zurücksetzen"
+    "resetPrefsBtn": "Zurücksetzen",
+    "copyPng": "PNG kopieren",
+    "copyPngLabel": "Transparentes PNG kopieren",
+    "toastPngCopied": "Transparentes PNG kopiert",
+    "toastMaxLen": "Limit von 48 Zeichen erreicht"
   },
   "it": {
     "name": "Italiano",
@@ -2125,7 +2216,7 @@ const messages = {
     "cutLabel": "Taglia nel vassoio",
     "dialLabel": "Disco caratteri",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Salva PNG",
     "exportPngLabel": "Esporta PNG trasparente",
     "printA4": "Stampa A4",
     "printA4Label": "Apri foglio A4",
@@ -2169,7 +2260,11 @@ const messages = {
     "undo": "Annulla",
     "errorNotice": "Errore imprevisto. Ricarica o ripristina le impostazioni.",
     "reloadBtn": "Ricarica",
-    "resetPrefsBtn": "Ripristina"
+    "resetPrefsBtn": "Ripristina",
+    "copyPng": "Copia PNG",
+    "copyPngLabel": "Copia PNG trasparente negli appunti",
+    "toastPngCopied": "PNG trasparente copiato",
+    "toastMaxLen": "Limite di 48 caratteri raggiunto"
   },
   "ru": {
     "name": "Русский",
@@ -2220,7 +2315,7 @@ const messages = {
     "cutLabel": "Отрезать в лоток",
     "dialLabel": "Поворотный диск символов",
     "chars": "симв.",
-    "exportPng": "PNG",
+    "exportPng": "Скачать PNG",
     "exportPngLabel": "Экспорт прозрачного PNG",
     "printA4": "Печать A4",
     "printA4Label": "Открыть лист A4",
@@ -2264,7 +2359,11 @@ const messages = {
     "undo": "Отменить",
     "errorNotice": "Произошла ошибка. Перезагрузите или сбросьте настройки.",
     "reloadBtn": "Перезагрузить",
-    "resetPrefsBtn": "Сбросить"
+    "resetPrefsBtn": "Сбросить",
+    "copyPng": "Копировать PNG",
+    "copyPngLabel": "Копировать прозрачный PNG",
+    "toastPngCopied": "Прозрачный PNG скопирован",
+    "toastMaxLen": "Достигнут лимит в 48 символов"
   },
   "tr": {
     "name": "Türkçe",
@@ -2315,7 +2414,7 @@ const messages = {
     "cutLabel": "Etiketi kes",
     "dialLabel": "Döner karakter çarkı",
     "chars": "krk.",
-    "exportPng": "PNG",
+    "exportPng": "PNG Kaydet",
     "exportPngLabel": "Şeffaf PNG indir",
     "printA4": "A4 Baskı",
     "printA4Label": "A4 baskı sayfasını aç",
@@ -2359,7 +2458,11 @@ const messages = {
     "undo": "Geri al",
     "errorNotice": "Bir hata oluştu. Yenileyin veya ayarları sıfırlayın.",
     "reloadBtn": "Yenile",
-    "resetPrefsBtn": "Sıfırla"
+    "resetPrefsBtn": "Sıfırla",
+    "copyPng": "PNG Kopyala",
+    "copyPngLabel": "Şeffaf PNG panoya kopyala",
+    "toastPngCopied": "Şeffaf PNG kopyalandı",
+    "toastMaxLen": "48 karakter sınırına ulaşıldı"
   },
   "ar": {
     "name": "العربية",
@@ -2410,7 +2513,7 @@ const messages = {
     "cutLabel": "قص إلى الدرج",
     "dialLabel": "قرص الأحرف الدوّار",
     "chars": "حرف",
-    "exportPng": "PNG",
+    "exportPng": "حفظ PNG",
     "exportPngLabel": "تصدير PNG شفاف",
     "printA4": "طباعة A4",
     "printA4Label": "فتح صفحة A4",
@@ -2454,7 +2557,11 @@ const messages = {
     "undo": "تراجع",
     "errorNotice": "حدث خطأ غير متوقع. أعد التحميل أو أعد الضبط.",
     "reloadBtn": "إعادة تحميل",
-    "resetPrefsBtn": "إعادة ضبط"
+    "resetPrefsBtn": "إعادة ضبط",
+    "copyPng": "نسخ PNG",
+    "copyPngLabel": "نسخ PNG شفاف إلى الحافظة",
+    "toastPngCopied": "تم نسخ PNG شفاف",
+    "toastMaxLen": "تم بلوغ حد 48 حرفاً"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2505,7 +2612,7 @@ const messages = {
     "cutLabel": "ट्रे में काटें",
     "dialLabel": "रोटरी अक्षर डायल",
     "chars": "अक्षर",
-    "exportPng": "PNG",
+    "exportPng": "PNG सहेजें",
     "exportPngLabel": "पारदर्शी PNG निर्यात",
     "printA4": "A4 प्रिंट",
     "printA4Label": "A4 प्रिंट शीट खोलें",
@@ -2549,7 +2656,11 @@ const messages = {
     "undo": "पूर्ववत",
     "errorNotice": "कोई त्रुटि हुई। पुनः लोड या रीसेट करें।",
     "reloadBtn": "रीलोड",
-    "resetPrefsBtn": "रीसेट"
+    "resetPrefsBtn": "रीसेट",
+    "copyPng": "PNG कॉपी",
+    "copyPngLabel": "पारदर्शी PNG क्लिपबोर्ड पर कॉपी करें",
+    "toastPngCopied": "पारदर्शी PNG कॉपी हुआ",
+    "toastMaxLen": "48 अक्षरों की सीमा पूरी हुई"
   },
   "bn": {
     "name": "বাংলা",
@@ -2600,7 +2711,7 @@ const messages = {
     "cutLabel": "ট্রেতে কাটুন",
     "dialLabel": "ঘূর্ণায়মান অক্ষর ডায়াল",
     "chars": "অক্ষর",
-    "exportPng": "PNG",
+    "exportPng": "PNG সংরক্ষণ",
     "exportPngLabel": "স্বচ্ছ PNG সংরক্ষণ",
     "printA4": "A4 প্রিন্ট",
     "printA4Label": "A4 প্রিন্ট শিট খুলুন",
@@ -2644,7 +2755,11 @@ const messages = {
     "undo": "পূর্বাবস্থা",
     "errorNotice": "একটি ত্রুটি ঘটেছে। রিলোড বা রিসেট করুন।",
     "reloadBtn": "রিলোড",
-    "resetPrefsBtn": "রিসেট"
+    "resetPrefsBtn": "রিসেট",
+    "copyPng": "PNG কপি",
+    "copyPngLabel": "স্বচ্ছ PNG ক্লিপবোর্ডে কপি করুন",
+    "toastPngCopied": "স্বচ্ছ PNG কপি হয়েছে",
+    "toastMaxLen": "৪৮ অক্ষরের সীমা পূর্ণ হয়েছে"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2695,7 +2810,7 @@ const messages = {
     "cutLabel": "Potong ke baki",
     "dialLabel": "Roda karakter putar",
     "chars": "hrf",
-    "exportPng": "PNG",
+    "exportPng": "Simpan PNG",
     "exportPngLabel": "Ekspor PNG transparan",
     "printA4": "Cetak A4",
     "printA4Label": "Buka lembar A4",
@@ -2739,7 +2854,11 @@ const messages = {
     "undo": "Urungkan",
     "errorNotice": "Terjadi kesalahan. Muat ulang atau atur ulang.",
     "reloadBtn": "Muat ulang",
-    "resetPrefsBtn": "Atur ulang"
+    "resetPrefsBtn": "Atur ulang",
+    "copyPng": "Salin PNG",
+    "copyPngLabel": "Salin PNG transparan ke papan klip",
+    "toastPngCopied": "PNG transparan disalin",
+    "toastMaxLen": "Batas 48 karakter tercapai"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2790,7 +2909,7 @@ const messages = {
     "cutLabel": "Cắt vào khay",
     "dialLabel": "Đĩa xoay ký tự",
     "chars": "kt",
-    "exportPng": "PNG",
+    "exportPng": "Lưu PNG",
     "exportPngLabel": "Xuất PNG trong suốt",
     "printA4": "In A4",
     "printA4Label": "Mở bản in A4",
@@ -2834,7 +2953,11 @@ const messages = {
     "undo": "Hoàn tác",
     "errorNotice": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại.",
     "reloadBtn": "Tải lại",
-    "resetPrefsBtn": "Đặt lại"
+    "resetPrefsBtn": "Đặt lại",
+    "copyPng": "Chép PNG",
+    "copyPngLabel": "Sao chép PNG trong suốt",
+    "toastPngCopied": "Đã chép PNG trong suốt",
+    "toastMaxLen": "Đã đạt giới hạn 48 ký tự"
   },
   "th": {
     "name": "ไทย",
@@ -2885,7 +3008,7 @@ const messages = {
     "cutLabel": "ตัดเก็บลงถาด",
     "dialLabel": "แป้นหมุนตัวอักษร",
     "chars": "ตัว",
-    "exportPng": "PNG",
+    "exportPng": "บันทึก PNG",
     "exportPngLabel": "ส่งออก PNG โปร่งใส",
     "printA4": "พิมพ์ A4",
     "printA4Label": "เปิดหน้ากระดาษ A4",
@@ -2929,7 +3052,11 @@ const messages = {
     "undo": "เลิกทำ",
     "errorNotice": "เกิดข้อผิดพลาด โปรดโหลดใหม่หรือรีเซ็ต",
     "reloadBtn": "โหลดใหม่",
-    "resetPrefsBtn": "รีเซ็ต"
+    "resetPrefsBtn": "รีเซ็ต",
+    "copyPng": "คัดลอก PNG",
+    "copyPngLabel": "คัดลอก PNG โปร่งใสไปยังคลิปบอร์ด",
+    "toastPngCopied": "คัดลอก PNG โปร่งใสแล้ว",
+    "toastMaxLen": "ครบขีดจำกัด 48 ตัวอักษรแล้ว"
   }
 };
 
@@ -3381,15 +3508,28 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const flashIndex = typeof options.flashIndex === 'number' ? options.flashIndex : -1;
     const flashAmount = options.flashAmount || 0;
     const forcedWidth = options.forcedWidth || 0;
+    const fitWidth = Boolean(options.fitWidth);
 
     const layout = measureTapeStrip(text, { widthMm, pxHeight, craft, ctx });
-    const stripW = forcedWidth > 0 ? Math.max(forcedWidth, layout.totalWidth) : layout.totalWidth;
+    let fitScale = 1;
+    if (fitWidth && forcedWidth > 0 && layout.totalWidth > forcedWidth) {
+      fitScale = forcedWidth / layout.totalWidth;
+    }
+    const stripW = fitScale < 1
+      ? layout.totalWidth
+      : (forcedWidth > 0 ? Math.max(forcedWidth, layout.totalWidth) : layout.totalWidth);
     const stripH = pxHeight;
     const cornerR = stripH * 0.13;
     const pxPerMm = layout.pxPerMm;
 
     ctx.save();
-    ctx.translate(x0, y0);
+    if (fitScale < 1) {
+      const yOffset = (stripH - stripH * fitScale) / 2;
+      ctx.translate(x0, y0 + yOffset);
+      ctx.scale(fitScale, fitScale);
+    } else {
+      ctx.translate(x0, y0);
+    }
 
     // Optional soft physical lift shadow beneath the plastic tape
     if (showShadow) {
@@ -3554,8 +3694,16 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     if (cursorIndex >= 0 && options.showCursor) {
       let cx = layout.padStart;
       if (layout.items.length) {
-        const last = layout.items[layout.items.length - 1];
-        cx = last.x + last.w + stripH * 0.08;
+        if (layout.items[0].isWholeRun) {
+          const run = layout.items[0];
+          cx = cursorIndex === 0 ? run.x - stripH * 0.04 : run.x + run.w + stripH * 0.08;
+        } else if (cursorIndex <= 0) {
+          cx = layout.padStart - stripH * 0.04;
+        } else {
+          const clamped = Math.min(cursorIndex, layout.items.length);
+          const prev = layout.items[clamped - 1];
+          cx = prev.x + prev.w + (clamped === layout.items.length ? stripH * 0.08 : stripH * 0.04);
+        }
       }
       ctx.save();
       ctx.strokeStyle = 'rgba(255,255,255,0.68)';
@@ -3608,6 +3756,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     for (const item of items) {
       for (let c = 0; c < copies; c++) expanded.push(item);
     }
+    let measureCtx = options.ctx || null;
+    if (!measureCtx && typeof document !== 'undefined') {
+      try {
+        const probe = document.createElement('canvas');
+        measureCtx = probe.getContext('2d');
+      } catch {}
+    }
     const maxW = A4_MM.width - A4_MM.margin * 2;
     const maxY = A4_MM.height - A4_MM.margin;
     const placements = [];
@@ -3618,7 +3773,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     for (const item of expanded) {
       const wMm = item.widthMm === 12 ? 12 : 9;
-      const m = measureTapeStrip(item.text || ' ', { widthMm: wMm, pxHeight: wMm * 8, craft: item.craft });
+      const m = measureTapeStrip(item.text || ' ', {
+        widthMm: wMm,
+        pxHeight: wMm * 8,
+        craft: item.craft,
+        ctx: measureCtx
+      });
       const stripWmm = Math.min(maxW, m.lengthMm);
       if (curX > A4_MM.margin && curX + stripWmm > A4_MM.margin + maxW) {
         curX = A4_MM.margin;
@@ -3637,6 +3797,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         yMm: curY,
         wMm: stripWmm,
         hMm: wMm,
+        clipped: m.lengthMm > maxW,
         item
       });
       curX += stripWmm + A4_MM.gapX;
@@ -3674,10 +3835,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const pxPerMm = options.pxPerMm || 4;
     const cropMarks = options.cropMarks !== false;
     const targetPage = options.page || 0;
-    const plan = planA4Layout(items, options);
     canvas.width = Math.round(A4_MM.width * pxPerMm);
     canvas.height = Math.round(A4_MM.height * pxPerMm);
     const ctx = canvas.getContext('2d');
+    const plan = planA4Layout(items, { ...options, ctx });
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -3706,6 +3867,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         pxHeight: h,
         x, y,
         forcedWidth: w,
+        fitWidth: true,
         showShadow: false,
         peelTab: true,
         showCursor: false
@@ -3871,7 +4033,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     recoilY: 0,
     shearX: 0,
     printPage: 0,
-    isDirty: false
+    isDirty: false,
+    cursorIndex: null
   };
 
   if (hasHashText) {
@@ -3894,30 +4057,47 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   languageSel.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) languageSel.add(new Option(text.name, code));
 
-  // --- Toast Helper (with optional Undo) ---
+  // --- Toast Helper (Top Layer popover + optional Undo, R098) ---
   let toastTimer = null;
   let undoHandler = null;
 
-  function showToast(msg, undoFn = null) {
+  function hideToast() {
+    const toast = el('toast');
+    if (!toast) return;
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+        toast.hidePopover();
+      }
+    } catch {}
+    toast.hidden = true;
+    toast.classList.remove('toast-wrap');
+    undoHandler = null;
+  }
+
+  function showToast(msg, undoFn = null, opts = {}) {
     const toast = el('toast');
     const txt = el('toastText');
     const undoBtn = el('toastUndo');
     txt.textContent = msg;
     undoHandler = undoFn;
     undoBtn.hidden = !undoFn;
+    toast.classList.toggle('toast-wrap', Boolean(opts.wrap));
     toast.hidden = false;
+    try {
+      if (typeof toast.showPopover === 'function') {
+        if (toast.matches(':popover-open')) toast.hidePopover();
+        toast.showPopover();
+      }
+    } catch {}
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      undoHandler = null;
-    }, undoFn ? 4200 : 1800);
+    const duration = typeof opts.duration === 'number' ? opts.duration : (undoFn ? 4200 : 1800);
+    toastTimer = setTimeout(hideToast, duration);
   }
   el('toastUndo').onclick = () => {
     if (undoHandler) {
       const fn = undoHandler;
-      undoHandler = null;
-      el('toast').hidden = true;
       clearTimeout(toastTimer);
+      hideToast();
       fn();
     }
   };
@@ -3951,6 +4131,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el('backspaceBtn').setAttribute('aria-label', t.backspace);
     el('stampBtn').setAttribute('aria-label', t.stampLabel);
     el('cutBtn').setAttribute('aria-label', t.cutLabel);
+    el('copyPng').setAttribute('aria-label', t.copyPngLabel);
     el('exportPng').setAttribute('aria-label', t.exportPngLabel);
     el('openPrint').setAttribute('aria-label', t.printA4Label);
     el('shareBtn').setAttribute('aria-label', t.shareLabel);
@@ -4072,6 +4253,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     ctx.fillRect(0, drawY - 12, w, pxHeight + 24);
 
     // Draw the embossed vinyl tape emerging from the nozzle slot
+    const glyphs = window.EmbossRender.splitGlyphs(text);
+    const activeCursor = state.cursorIndex === null
+      ? glyphs.length
+      : Math.max(0, Math.min(state.cursorIndex, glyphs.length));
+
     window.EmbossRender.drawTapeStrip(ctx, text, {
       color: state.color,
       widthMm: state.widthMm,
@@ -4082,16 +4268,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       showShadow: true,
       peelTab: false,
       showCursor: true,
-      cursorIndex: text.length,
+      cursorIndex: activeCursor,
       flashIndex: state.flashIndex,
       flashAmount: state.flashAmount
     });
 
     ctx.restore();
 
+    const stage = tapeCanvas.parentElement;
+    if (stage) {
+      stage.dataset.canPanLeft = state.panX > 2 ? '1' : '0';
+      stage.dataset.canPanRight = (maxPanX - state.panX) > 2 ? '1' : '0';
+    }
+
     // Update tabular numeric readouts (zero jitter)
-    const glyphs = window.EmbossRender.splitGlyphs(text);
-    el('lengthReadout').textContent = layout.lengthMm.toFixed(1) + ' mm';
+    el('lengthReadout').textContent = (glyphs.length === 0 ? 0 : layout.lengthMm).toFixed(1) + ' mm';
     el('countReadout').textContent = String(glyphs.length);
   }
 
@@ -4415,6 +4606,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         return;
       }
     }
+    if (performance.now() - lastPointerTime > 70) {
+      state.wheelVel = 0;
+    }
     if (Math.abs(state.wheelVel) < 0.8) {
       state.wheelVel = 0;
       const slot = Math.round(-state.wheelAngle / STEP_RAD);
@@ -4481,9 +4675,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function stampChar(ch) {
-    if (state.text.length >= MAX_LEN) return;
+    if (!state.isDirty) {
+      state.text = '';
+      state.cursorIndex = null;
+    }
+    if (state.text.length >= MAX_LEN) {
+      showToast(messages[currentLang()].toastMaxLen);
+      return;
+    }
     state.text += ch;
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.stamp();
@@ -4500,9 +4702,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   };
 
   el('spaceBtn').onclick = () => {
-    if (state.text.length >= MAX_LEN) return;
+    if (!state.isDirty) {
+      state.text = '';
+      state.cursorIndex = null;
+    }
+    if (state.text.length >= MAX_LEN) {
+      showToast(messages[currentLang()].toastMaxLen);
+      return;
+    }
     state.text += ' ';
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.feed(false);
@@ -4515,6 +4725,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     glyphs.pop();
     state.text = glyphs.join('');
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.feed(true);
@@ -4526,25 +4737,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const prev = state.text;
     state.text = '';
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.feed(true);
     renderTape(true);
     showToast(messages[currentLang()].toastCleared, () => {
       state.text = prev;
+      state.cursorIndex = null;
       syncInputFromState();
       safeSaveState();
       renderTape(true);
     });
   };
 
-  el('cutBtn').onclick = () => {
+  function cutCurrentLabel() {
     const t = messages[currentLang()];
     const clean = state.text.trim();
     if (!clean) {
       showToast(t.toastEmptyCut);
       return;
     }
+    const prevText = state.text;
+    const prevDirty = state.isDirty;
     const item = {
       id: 'lbl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       text: clean,
@@ -4554,19 +4769,36 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
     state.tray.unshift(item);
     if (state.tray.length > MAX_TRAY) state.tray.pop();
+    state.text = '';
+    state.isDirty = true;
+    state.cursorIndex = null;
     state.shearX = 16;
+    syncInputFromState();
     safeSaveState();
     window.EmbossSound.cut();
     renderTray();
+    renderTape(true);
     scheduleAnim();
     showToast(t.toastCut, () => {
       state.tray = state.tray.filter(x => x.id !== item.id);
+      state.text = prevText;
+      state.isDirty = prevDirty;
+      state.cursorIndex = null;
+      syncInputFromState();
       safeSaveState();
       renderTray();
+      renderTape(true);
     });
-  };
+  }
+
+  el('cutBtn').onclick = cutCurrentLabel;
 
   // --- Direct Keyboard Input (IME-safe) ---
+  function cursorGlyphIndex() {
+    const pos = typeof labelInput.selectionStart === 'number' ? labelInput.selectionStart : labelInput.value.length;
+    return window.EmbossRender.splitGlyphs(labelInput.value.slice(0, pos)).length;
+  }
+
   let isComposing = false;
   labelInput.addEventListener('compositionstart', () => { isComposing = true; });
   labelInput.addEventListener('compositionend', () => {
@@ -4576,27 +4808,47 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   labelInput.addEventListener('input', () => {
     handleInputChange(!isComposing);
   });
+  labelInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !isComposing) {
+      e.preventDefault();
+      cutCurrentLabel();
+    }
+  });
+  const syncInputCursor = () => {
+    state.cursorIndex = cursorGlyphIndex();
+    renderTape(false);
+  };
+  labelInput.addEventListener('keyup', syncInputCursor);
+  labelInput.addEventListener('click', syncInputCursor);
+  labelInput.addEventListener('select', syncInputCursor);
 
   function handleInputChange(commitFeedback) {
     const prevLen = state.text.length;
-    state.text = labelInput.value.slice(0, MAX_LEN);
+    const rawVal = labelInput.value;
+    if (rawVal.length > MAX_LEN) {
+      showToast(messages[currentLang()].toastMaxLen);
+    }
+    state.text = rawVal.slice(0, MAX_LEN);
     state.isDirty = true;
     labelInput.dataset.dirty = '1';
+    const glyphs = window.EmbossRender.splitGlyphs(state.text);
+    const curIdx = Math.min(cursorGlyphIndex(), glyphs.length);
+    state.cursorIndex = curIdx;
     safeSaveState();
     if (commitFeedback && state.text.length > prevLen) {
-      const glyphs = window.EmbossRender.splitGlyphs(state.text);
-      const last = glyphs[glyphs.length - 1];
-      if (last === ' ') {
+      const targetIdx = Math.max(0, curIdx - 1);
+      const ch = glyphs[targetIdx];
+      if (ch === ' ') {
         window.EmbossSound.feed(false);
-      } else if (last) {
-        rotateWheelToChar(last, false);
+      } else if (ch) {
+        rotateWheelToChar(ch, false);
         window.EmbossSound.stamp();
-        triggerPunchEffect(glyphs.length - 1);
+        triggerPunchEffect(targetIdx);
       }
     } else if (commitFeedback && state.text.length < prevLen) {
       window.EmbossSound.feed(true);
     }
-    renderTape(true);
+    renderTape(curIdx >= glyphs.length);
   }
 
   // --- Tape Color Swatches ---
@@ -4708,6 +4960,35 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   }
 
+  el('copyPng').onclick = async () => {
+    const t = messages[currentLang()];
+    const item = {
+      text: state.text || ' ',
+      color: state.color,
+      widthMm: state.widthMm,
+      craft: state.craft
+    };
+    try {
+      const blob = await window.EmbossRender.renderTransparentPngBlob(item.text, {
+        color: item.color,
+        widthMm: item.widthMm,
+        craft: item.craft
+      });
+      if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast(t.toastPngCopied);
+          return;
+        } catch {}
+      }
+      // Graceful fallback to file download if ClipboardItem image copy is unsupported
+      triggerBlobDownload(blob, `emboss-label-${safeSlug(item.text)}.png`);
+      showToast(t.toastPngSaved);
+    } catch {
+      showErrorBanner();
+    }
+  };
+
   el('exportPng').onclick = () => {
     downloadSinglePng({
       text: state.text || ' ',
@@ -4718,6 +4999,22 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   };
 
   // --- Share Button (R053, client-side # fragment only) ---
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   el('shareBtn').onclick = async () => {
     const t = messages[currentLang()];
     const base = location.protocol === 'file:'
@@ -4741,8 +5038,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       await navigator.clipboard.writeText(shareUrl);
       showToast(t.toastCopied);
     } catch {
-      // Fallback: copy prompt / temporary selectable readout
-      showToast(shareUrl);
+      if (fallbackCopyText(shareUrl)) {
+        showToast(t.toastCopied);
+      } else {
+        showToast(shareUrl, null, { wrap: true, duration: 6000 });
+      }
     }
   };
 

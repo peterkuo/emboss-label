@@ -50,7 +50,7 @@ const messages = {
     "cutLabel": "Cut label to tray",
     "dialLabel": "Rotary character wheel",
     "chars": "chars",
-    "exportPng": "PNG",
+    "exportPng": "Save PNG",
     "exportPngLabel": "Export transparent PNG",
     "printA4": "A4 Print",
     "printA4Label": "Open A4 print sheet",
@@ -94,7 +94,11 @@ const messages = {
     "undo": "Undo",
     "errorNotice": "Something went wrong. You can reload or reset saved preferences.",
     "reloadBtn": "Reload",
-    "resetPrefsBtn": "Reset"
+    "resetPrefsBtn": "Reset",
+    "copyPng": "Copy PNG",
+    "copyPngLabel": "Copy transparent PNG to clipboard",
+    "toastPngCopied": "Transparent PNG copied",
+    "toastMaxLen": "Reached 48-character limit"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -145,7 +149,7 @@ const messages = {
     "cutLabel": "剪斷並收入暫存盤",
     "dialLabel": "輪轉選字轉盤",
     "chars": "字",
-    "exportPng": "PNG",
+    "exportPng": "下載 PNG",
     "exportPngLabel": "匯出高解析透明 PNG",
     "printA4": "A4 列印",
     "printA4Label": "開啟 A4 標籤紙列印排版",
@@ -189,7 +193,11 @@ const messages = {
     "undo": "復原",
     "errorNotice": "發生未預期錯誤，可重新載入或重設偏好設定。",
     "reloadBtn": "重新載入",
-    "resetPrefsBtn": "重設"
+    "resetPrefsBtn": "重設",
+    "copyPng": "複製 PNG",
+    "copyPngLabel": "複製透明 PNG 至剪貼簿",
+    "toastPngCopied": "已複製透明 PNG 貼紙",
+    "toastMaxLen": "已達 48 字上限"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -240,7 +248,7 @@ const messages = {
     "cutLabel": "剪断并收入托盘",
     "dialLabel": "轮转选字转盘",
     "chars": "字",
-    "exportPng": "PNG",
+    "exportPng": "下载 PNG",
     "exportPngLabel": "导出高分辨率透明 PNG",
     "printA4": "A4 打印",
     "printA4Label": "打开 A4 标签纸排版",
@@ -284,7 +292,11 @@ const messages = {
     "undo": "撤销",
     "errorNotice": "发生意外错误，可重新加载或重置设置。",
     "reloadBtn": "重新加载",
-    "resetPrefsBtn": "重置"
+    "resetPrefsBtn": "重置",
+    "copyPng": "复制 PNG",
+    "copyPngLabel": "复制透明 PNG 到剪贴板",
+    "toastPngCopied": "已复制透明 PNG 贴纸",
+    "toastMaxLen": "已达 48 字上限"
   },
   "ja": {
     "name": "日本語",
@@ -335,7 +347,7 @@ const messages = {
     "cutLabel": "テープをカットしてトレイへ",
     "dialLabel": "文字ダイヤル",
     "chars": "文字",
-    "exportPng": "PNG",
+    "exportPng": "PNG保存",
     "exportPngLabel": "透過 PNG を保存",
     "printA4": "A4 印刷",
     "printA4Label": "A4 印刷シートを開く",
@@ -379,7 +391,11 @@ const messages = {
     "undo": "元に戻す",
     "errorNotice": "エラーが発生しました。再読み込みまたは設定リセットができます。",
     "reloadBtn": "再読み込み",
-    "resetPrefsBtn": "リセット"
+    "resetPrefsBtn": "リセット",
+    "copyPng": "PNGコピー",
+    "copyPngLabel": "透過 PNG をクリップボードにコピー",
+    "toastPngCopied": "透過 PNG をコピーしました",
+    "toastMaxLen": "48文字の上限に達しました"
   },
   "ko": {
     "name": "한국어",
@@ -430,7 +446,7 @@ const messages = {
     "cutLabel": "라벨 잘라 트레이에 담기",
     "dialLabel": "회전 문자 다이얼",
     "chars": "자",
-    "exportPng": "PNG",
+    "exportPng": "PNG 저장",
     "exportPngLabel": "투명 PNG 저장",
     "printA4": "A4 인쇄",
     "printA4Label": "A4 인쇄 시트 열기",
@@ -474,7 +490,11 @@ const messages = {
     "undo": "실행 취소",
     "errorNotice": "오류가 발생했습니다. 새로 고침하거나 설정을 초기화할 수 있습니다.",
     "reloadBtn": "새로 고침",
-    "resetPrefsBtn": "초기화"
+    "resetPrefsBtn": "초기화",
+    "copyPng": "PNG 복사",
+    "copyPngLabel": "투명 PNG를 클립보드에 복사",
+    "toastPngCopied": "투명 PNG 복사됨",
+    "toastMaxLen": "최대 48자 제한에 도달했습니다"
   },
   "es": {
     "name": "Español",
@@ -525,7 +545,7 @@ const messages = {
     "cutLabel": "Cortar a la bandeja",
     "dialLabel": "Rueda giratoria de caracteres",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Guardar PNG",
     "exportPngLabel": "Exportar PNG transparente",
     "printA4": "Imprimir A4",
     "printA4Label": "Abrir hoja A4",
@@ -569,7 +589,11 @@ const messages = {
     "undo": "Deshacer",
     "errorNotice": "Hubo un problema. Puedes recargar o restablecer las preferencias.",
     "reloadBtn": "Recargar",
-    "resetPrefsBtn": "Restablecer"
+    "resetPrefsBtn": "Restablecer",
+    "copyPng": "Copiar PNG",
+    "copyPngLabel": "Copiar PNG transparente al portapapeles",
+    "toastPngCopied": "PNG transparente copiado",
+    "toastMaxLen": "Límite de 48 caracteres alcanzado"
   },
   "pt": {
     "name": "Português",
@@ -620,7 +644,7 @@ const messages = {
     "cutLabel": "Cortar para a bandeja",
     "dialLabel": "Disco de caracteres",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Salvar PNG",
     "exportPngLabel": "Exportar PNG transparente",
     "printA4": "Imprimir A4",
     "printA4Label": "Abrir folha A4",
@@ -664,7 +688,11 @@ const messages = {
     "undo": "Desfazer",
     "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências.",
     "reloadBtn": "Recarregar",
-    "resetPrefsBtn": "Redefinir"
+    "resetPrefsBtn": "Redefinir",
+    "copyPng": "Copiar PNG",
+    "copyPngLabel": "Copiar PNG transparente para a área de transferência",
+    "toastPngCopied": "PNG transparente copiado",
+    "toastMaxLen": "Limite de 48 caracteres atingido"
   },
   "fr": {
     "name": "Français",
@@ -715,7 +743,7 @@ const messages = {
     "cutLabel": "Couper vers le bac",
     "dialLabel": "Molette de caractères",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Enregistrer PNG",
     "exportPngLabel": "Exporter en PNG transparent",
     "printA4": "Planche A4",
     "printA4Label": "Ouvrir l’aperçu A4",
@@ -759,7 +787,11 @@ const messages = {
     "undo": "Annuler",
     "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
     "reloadBtn": "Recharger",
-    "resetPrefsBtn": "Réinitialiser"
+    "resetPrefsBtn": "Réinitialiser",
+    "copyPng": "Copier PNG",
+    "copyPngLabel": "Copier le PNG transparent",
+    "toastPngCopied": "PNG transparent copié",
+    "toastMaxLen": "Limite de 48 caractères atteinte"
   },
   "de": {
     "name": "Deutsch",
@@ -810,7 +842,7 @@ const messages = {
     "cutLabel": "Etikett abschneiden",
     "dialLabel": "Zeichenwählrad",
     "chars": "Zch.",
-    "exportPng": "PNG",
+    "exportPng": "PNG speichern",
     "exportPngLabel": "Transparentes PNG speichern",
     "printA4": "A4-Druck",
     "printA4Label": "A4-Druckbogen öffnen",
@@ -854,7 +886,11 @@ const messages = {
     "undo": "Rückgängig",
     "errorNotice": "Ein Fehler ist aufgetreten. Neu laden oder zurücksetzen.",
     "reloadBtn": "Neu laden",
-    "resetPrefsBtn": "Zurücksetzen"
+    "resetPrefsBtn": "Zurücksetzen",
+    "copyPng": "PNG kopieren",
+    "copyPngLabel": "Transparentes PNG kopieren",
+    "toastPngCopied": "Transparentes PNG kopiert",
+    "toastMaxLen": "Limit von 48 Zeichen erreicht"
   },
   "it": {
     "name": "Italiano",
@@ -905,7 +941,7 @@ const messages = {
     "cutLabel": "Taglia nel vassoio",
     "dialLabel": "Disco caratteri",
     "chars": "car.",
-    "exportPng": "PNG",
+    "exportPng": "Salva PNG",
     "exportPngLabel": "Esporta PNG trasparente",
     "printA4": "Stampa A4",
     "printA4Label": "Apri foglio A4",
@@ -949,7 +985,11 @@ const messages = {
     "undo": "Annulla",
     "errorNotice": "Errore imprevisto. Ricarica o ripristina le impostazioni.",
     "reloadBtn": "Ricarica",
-    "resetPrefsBtn": "Ripristina"
+    "resetPrefsBtn": "Ripristina",
+    "copyPng": "Copia PNG",
+    "copyPngLabel": "Copia PNG trasparente negli appunti",
+    "toastPngCopied": "PNG trasparente copiato",
+    "toastMaxLen": "Limite di 48 caratteri raggiunto"
   },
   "ru": {
     "name": "Русский",
@@ -1000,7 +1040,7 @@ const messages = {
     "cutLabel": "Отрезать в лоток",
     "dialLabel": "Поворотный диск символов",
     "chars": "симв.",
-    "exportPng": "PNG",
+    "exportPng": "Скачать PNG",
     "exportPngLabel": "Экспорт прозрачного PNG",
     "printA4": "Печать A4",
     "printA4Label": "Открыть лист A4",
@@ -1044,7 +1084,11 @@ const messages = {
     "undo": "Отменить",
     "errorNotice": "Произошла ошибка. Перезагрузите или сбросьте настройки.",
     "reloadBtn": "Перезагрузить",
-    "resetPrefsBtn": "Сбросить"
+    "resetPrefsBtn": "Сбросить",
+    "copyPng": "Копировать PNG",
+    "copyPngLabel": "Копировать прозрачный PNG",
+    "toastPngCopied": "Прозрачный PNG скопирован",
+    "toastMaxLen": "Достигнут лимит в 48 символов"
   },
   "tr": {
     "name": "Türkçe",
@@ -1095,7 +1139,7 @@ const messages = {
     "cutLabel": "Etiketi kes",
     "dialLabel": "Döner karakter çarkı",
     "chars": "krk.",
-    "exportPng": "PNG",
+    "exportPng": "PNG Kaydet",
     "exportPngLabel": "Şeffaf PNG indir",
     "printA4": "A4 Baskı",
     "printA4Label": "A4 baskı sayfasını aç",
@@ -1139,7 +1183,11 @@ const messages = {
     "undo": "Geri al",
     "errorNotice": "Bir hata oluştu. Yenileyin veya ayarları sıfırlayın.",
     "reloadBtn": "Yenile",
-    "resetPrefsBtn": "Sıfırla"
+    "resetPrefsBtn": "Sıfırla",
+    "copyPng": "PNG Kopyala",
+    "copyPngLabel": "Şeffaf PNG panoya kopyala",
+    "toastPngCopied": "Şeffaf PNG kopyalandı",
+    "toastMaxLen": "48 karakter sınırına ulaşıldı"
   },
   "ar": {
     "name": "العربية",
@@ -1190,7 +1238,7 @@ const messages = {
     "cutLabel": "قص إلى الدرج",
     "dialLabel": "قرص الأحرف الدوّار",
     "chars": "حرف",
-    "exportPng": "PNG",
+    "exportPng": "حفظ PNG",
     "exportPngLabel": "تصدير PNG شفاف",
     "printA4": "طباعة A4",
     "printA4Label": "فتح صفحة A4",
@@ -1234,7 +1282,11 @@ const messages = {
     "undo": "تراجع",
     "errorNotice": "حدث خطأ غير متوقع. أعد التحميل أو أعد الضبط.",
     "reloadBtn": "إعادة تحميل",
-    "resetPrefsBtn": "إعادة ضبط"
+    "resetPrefsBtn": "إعادة ضبط",
+    "copyPng": "نسخ PNG",
+    "copyPngLabel": "نسخ PNG شفاف إلى الحافظة",
+    "toastPngCopied": "تم نسخ PNG شفاف",
+    "toastMaxLen": "تم بلوغ حد 48 حرفاً"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1285,7 +1337,7 @@ const messages = {
     "cutLabel": "ट्रे में काटें",
     "dialLabel": "रोटरी अक्षर डायल",
     "chars": "अक्षर",
-    "exportPng": "PNG",
+    "exportPng": "PNG सहेजें",
     "exportPngLabel": "पारदर्शी PNG निर्यात",
     "printA4": "A4 प्रिंट",
     "printA4Label": "A4 प्रिंट शीट खोलें",
@@ -1329,7 +1381,11 @@ const messages = {
     "undo": "पूर्ववत",
     "errorNotice": "कोई त्रुटि हुई। पुनः लोड या रीसेट करें।",
     "reloadBtn": "रीलोड",
-    "resetPrefsBtn": "रीसेट"
+    "resetPrefsBtn": "रीसेट",
+    "copyPng": "PNG कॉपी",
+    "copyPngLabel": "पारदर्शी PNG क्लिपबोर्ड पर कॉपी करें",
+    "toastPngCopied": "पारदर्शी PNG कॉपी हुआ",
+    "toastMaxLen": "48 अक्षरों की सीमा पूरी हुई"
   },
   "bn": {
     "name": "বাংলা",
@@ -1380,7 +1436,7 @@ const messages = {
     "cutLabel": "ট্রেতে কাটুন",
     "dialLabel": "ঘূর্ণায়মান অক্ষর ডায়াল",
     "chars": "অক্ষর",
-    "exportPng": "PNG",
+    "exportPng": "PNG সংরক্ষণ",
     "exportPngLabel": "স্বচ্ছ PNG সংরক্ষণ",
     "printA4": "A4 প্রিন্ট",
     "printA4Label": "A4 প্রিন্ট শিট খুলুন",
@@ -1424,7 +1480,11 @@ const messages = {
     "undo": "পূর্বাবস্থা",
     "errorNotice": "একটি ত্রুটি ঘটেছে। রিলোড বা রিসেট করুন।",
     "reloadBtn": "রিলোড",
-    "resetPrefsBtn": "রিসেট"
+    "resetPrefsBtn": "রিসেট",
+    "copyPng": "PNG কপি",
+    "copyPngLabel": "স্বচ্ছ PNG ক্লিপবোর্ডে কপি করুন",
+    "toastPngCopied": "স্বচ্ছ PNG কপি হয়েছে",
+    "toastMaxLen": "৪৮ অক্ষরের সীমা পূর্ণ হয়েছে"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1475,7 +1535,7 @@ const messages = {
     "cutLabel": "Potong ke baki",
     "dialLabel": "Roda karakter putar",
     "chars": "hrf",
-    "exportPng": "PNG",
+    "exportPng": "Simpan PNG",
     "exportPngLabel": "Ekspor PNG transparan",
     "printA4": "Cetak A4",
     "printA4Label": "Buka lembar A4",
@@ -1519,7 +1579,11 @@ const messages = {
     "undo": "Urungkan",
     "errorNotice": "Terjadi kesalahan. Muat ulang atau atur ulang.",
     "reloadBtn": "Muat ulang",
-    "resetPrefsBtn": "Atur ulang"
+    "resetPrefsBtn": "Atur ulang",
+    "copyPng": "Salin PNG",
+    "copyPngLabel": "Salin PNG transparan ke papan klip",
+    "toastPngCopied": "PNG transparan disalin",
+    "toastMaxLen": "Batas 48 karakter tercapai"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1570,7 +1634,7 @@ const messages = {
     "cutLabel": "Cắt vào khay",
     "dialLabel": "Đĩa xoay ký tự",
     "chars": "kt",
-    "exportPng": "PNG",
+    "exportPng": "Lưu PNG",
     "exportPngLabel": "Xuất PNG trong suốt",
     "printA4": "In A4",
     "printA4Label": "Mở bản in A4",
@@ -1614,7 +1678,11 @@ const messages = {
     "undo": "Hoàn tác",
     "errorNotice": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại.",
     "reloadBtn": "Tải lại",
-    "resetPrefsBtn": "Đặt lại"
+    "resetPrefsBtn": "Đặt lại",
+    "copyPng": "Chép PNG",
+    "copyPngLabel": "Sao chép PNG trong suốt",
+    "toastPngCopied": "Đã chép PNG trong suốt",
+    "toastMaxLen": "Đã đạt giới hạn 48 ký tự"
   },
   "th": {
     "name": "ไทย",
@@ -1665,7 +1733,7 @@ const messages = {
     "cutLabel": "ตัดเก็บลงถาด",
     "dialLabel": "แป้นหมุนตัวอักษร",
     "chars": "ตัว",
-    "exportPng": "PNG",
+    "exportPng": "บันทึก PNG",
     "exportPngLabel": "ส่งออก PNG โปร่งใส",
     "printA4": "พิมพ์ A4",
     "printA4Label": "เปิดหน้ากระดาษ A4",
@@ -1709,7 +1777,11 @@ const messages = {
     "undo": "เลิกทำ",
     "errorNotice": "เกิดข้อผิดพลาด โปรดโหลดใหม่หรือรีเซ็ต",
     "reloadBtn": "โหลดใหม่",
-    "resetPrefsBtn": "รีเซ็ต"
+    "resetPrefsBtn": "รีเซ็ต",
+    "copyPng": "คัดลอก PNG",
+    "copyPngLabel": "คัดลอก PNG โปร่งใสไปยังคลิปบอร์ด",
+    "toastPngCopied": "คัดลอก PNG โปร่งใสแล้ว",
+    "toastMaxLen": "ครบขีดจำกัด 48 ตัวอักษรแล้ว"
   }
 };
 

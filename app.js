@@ -132,7 +132,8 @@
     recoilY: 0,
     shearX: 0,
     printPage: 0,
-    isDirty: false
+    isDirty: false,
+    cursorIndex: null
   };
 
   if (hasHashText) {
@@ -155,30 +156,47 @@
   languageSel.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) languageSel.add(new Option(text.name, code));
 
-  // --- Toast Helper (with optional Undo) ---
+  // --- Toast Helper (Top Layer popover + optional Undo, R098) ---
   let toastTimer = null;
   let undoHandler = null;
 
-  function showToast(msg, undoFn = null) {
+  function hideToast() {
+    const toast = el('toast');
+    if (!toast) return;
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+        toast.hidePopover();
+      }
+    } catch {}
+    toast.hidden = true;
+    toast.classList.remove('toast-wrap');
+    undoHandler = null;
+  }
+
+  function showToast(msg, undoFn = null, opts = {}) {
     const toast = el('toast');
     const txt = el('toastText');
     const undoBtn = el('toastUndo');
     txt.textContent = msg;
     undoHandler = undoFn;
     undoBtn.hidden = !undoFn;
+    toast.classList.toggle('toast-wrap', Boolean(opts.wrap));
     toast.hidden = false;
+    try {
+      if (typeof toast.showPopover === 'function') {
+        if (toast.matches(':popover-open')) toast.hidePopover();
+        toast.showPopover();
+      }
+    } catch {}
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      undoHandler = null;
-    }, undoFn ? 4200 : 1800);
+    const duration = typeof opts.duration === 'number' ? opts.duration : (undoFn ? 4200 : 1800);
+    toastTimer = setTimeout(hideToast, duration);
   }
   el('toastUndo').onclick = () => {
     if (undoHandler) {
       const fn = undoHandler;
-      undoHandler = null;
-      el('toast').hidden = true;
       clearTimeout(toastTimer);
+      hideToast();
       fn();
     }
   };
@@ -212,6 +230,7 @@
     el('backspaceBtn').setAttribute('aria-label', t.backspace);
     el('stampBtn').setAttribute('aria-label', t.stampLabel);
     el('cutBtn').setAttribute('aria-label', t.cutLabel);
+    el('copyPng').setAttribute('aria-label', t.copyPngLabel);
     el('exportPng').setAttribute('aria-label', t.exportPngLabel);
     el('openPrint').setAttribute('aria-label', t.printA4Label);
     el('shareBtn').setAttribute('aria-label', t.shareLabel);
@@ -333,6 +352,11 @@
     ctx.fillRect(0, drawY - 12, w, pxHeight + 24);
 
     // Draw the embossed vinyl tape emerging from the nozzle slot
+    const glyphs = window.EmbossRender.splitGlyphs(text);
+    const activeCursor = state.cursorIndex === null
+      ? glyphs.length
+      : Math.max(0, Math.min(state.cursorIndex, glyphs.length));
+
     window.EmbossRender.drawTapeStrip(ctx, text, {
       color: state.color,
       widthMm: state.widthMm,
@@ -343,16 +367,21 @@
       showShadow: true,
       peelTab: false,
       showCursor: true,
-      cursorIndex: text.length,
+      cursorIndex: activeCursor,
       flashIndex: state.flashIndex,
       flashAmount: state.flashAmount
     });
 
     ctx.restore();
 
+    const stage = tapeCanvas.parentElement;
+    if (stage) {
+      stage.dataset.canPanLeft = state.panX > 2 ? '1' : '0';
+      stage.dataset.canPanRight = (maxPanX - state.panX) > 2 ? '1' : '0';
+    }
+
     // Update tabular numeric readouts (zero jitter)
-    const glyphs = window.EmbossRender.splitGlyphs(text);
-    el('lengthReadout').textContent = layout.lengthMm.toFixed(1) + ' mm';
+    el('lengthReadout').textContent = (glyphs.length === 0 ? 0 : layout.lengthMm).toFixed(1) + ' mm';
     el('countReadout').textContent = String(glyphs.length);
   }
 
@@ -676,6 +705,9 @@
         return;
       }
     }
+    if (performance.now() - lastPointerTime > 70) {
+      state.wheelVel = 0;
+    }
     if (Math.abs(state.wheelVel) < 0.8) {
       state.wheelVel = 0;
       const slot = Math.round(-state.wheelAngle / STEP_RAD);
@@ -742,9 +774,17 @@
   }
 
   function stampChar(ch) {
-    if (state.text.length >= MAX_LEN) return;
+    if (!state.isDirty) {
+      state.text = '';
+      state.cursorIndex = null;
+    }
+    if (state.text.length >= MAX_LEN) {
+      showToast(messages[currentLang()].toastMaxLen);
+      return;
+    }
     state.text += ch;
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.stamp();
@@ -761,9 +801,17 @@
   };
 
   el('spaceBtn').onclick = () => {
-    if (state.text.length >= MAX_LEN) return;
+    if (!state.isDirty) {
+      state.text = '';
+      state.cursorIndex = null;
+    }
+    if (state.text.length >= MAX_LEN) {
+      showToast(messages[currentLang()].toastMaxLen);
+      return;
+    }
     state.text += ' ';
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.feed(false);
@@ -776,6 +824,7 @@
     glyphs.pop();
     state.text = glyphs.join('');
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.feed(true);
@@ -787,25 +836,29 @@
     const prev = state.text;
     state.text = '';
     state.isDirty = true;
+    state.cursorIndex = null;
     syncInputFromState();
     safeSaveState();
     window.EmbossSound.feed(true);
     renderTape(true);
     showToast(messages[currentLang()].toastCleared, () => {
       state.text = prev;
+      state.cursorIndex = null;
       syncInputFromState();
       safeSaveState();
       renderTape(true);
     });
   };
 
-  el('cutBtn').onclick = () => {
+  function cutCurrentLabel() {
     const t = messages[currentLang()];
     const clean = state.text.trim();
     if (!clean) {
       showToast(t.toastEmptyCut);
       return;
     }
+    const prevText = state.text;
+    const prevDirty = state.isDirty;
     const item = {
       id: 'lbl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       text: clean,
@@ -815,19 +868,36 @@
     };
     state.tray.unshift(item);
     if (state.tray.length > MAX_TRAY) state.tray.pop();
+    state.text = '';
+    state.isDirty = true;
+    state.cursorIndex = null;
     state.shearX = 16;
+    syncInputFromState();
     safeSaveState();
     window.EmbossSound.cut();
     renderTray();
+    renderTape(true);
     scheduleAnim();
     showToast(t.toastCut, () => {
       state.tray = state.tray.filter(x => x.id !== item.id);
+      state.text = prevText;
+      state.isDirty = prevDirty;
+      state.cursorIndex = null;
+      syncInputFromState();
       safeSaveState();
       renderTray();
+      renderTape(true);
     });
-  };
+  }
+
+  el('cutBtn').onclick = cutCurrentLabel;
 
   // --- Direct Keyboard Input (IME-safe) ---
+  function cursorGlyphIndex() {
+    const pos = typeof labelInput.selectionStart === 'number' ? labelInput.selectionStart : labelInput.value.length;
+    return window.EmbossRender.splitGlyphs(labelInput.value.slice(0, pos)).length;
+  }
+
   let isComposing = false;
   labelInput.addEventListener('compositionstart', () => { isComposing = true; });
   labelInput.addEventListener('compositionend', () => {
@@ -837,27 +907,47 @@
   labelInput.addEventListener('input', () => {
     handleInputChange(!isComposing);
   });
+  labelInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !isComposing) {
+      e.preventDefault();
+      cutCurrentLabel();
+    }
+  });
+  const syncInputCursor = () => {
+    state.cursorIndex = cursorGlyphIndex();
+    renderTape(false);
+  };
+  labelInput.addEventListener('keyup', syncInputCursor);
+  labelInput.addEventListener('click', syncInputCursor);
+  labelInput.addEventListener('select', syncInputCursor);
 
   function handleInputChange(commitFeedback) {
     const prevLen = state.text.length;
-    state.text = labelInput.value.slice(0, MAX_LEN);
+    const rawVal = labelInput.value;
+    if (rawVal.length > MAX_LEN) {
+      showToast(messages[currentLang()].toastMaxLen);
+    }
+    state.text = rawVal.slice(0, MAX_LEN);
     state.isDirty = true;
     labelInput.dataset.dirty = '1';
+    const glyphs = window.EmbossRender.splitGlyphs(state.text);
+    const curIdx = Math.min(cursorGlyphIndex(), glyphs.length);
+    state.cursorIndex = curIdx;
     safeSaveState();
     if (commitFeedback && state.text.length > prevLen) {
-      const glyphs = window.EmbossRender.splitGlyphs(state.text);
-      const last = glyphs[glyphs.length - 1];
-      if (last === ' ') {
+      const targetIdx = Math.max(0, curIdx - 1);
+      const ch = glyphs[targetIdx];
+      if (ch === ' ') {
         window.EmbossSound.feed(false);
-      } else if (last) {
-        rotateWheelToChar(last, false);
+      } else if (ch) {
+        rotateWheelToChar(ch, false);
         window.EmbossSound.stamp();
-        triggerPunchEffect(glyphs.length - 1);
+        triggerPunchEffect(targetIdx);
       }
     } else if (commitFeedback && state.text.length < prevLen) {
       window.EmbossSound.feed(true);
     }
-    renderTape(true);
+    renderTape(curIdx >= glyphs.length);
   }
 
   // --- Tape Color Swatches ---
@@ -969,6 +1059,35 @@
     }
   }
 
+  el('copyPng').onclick = async () => {
+    const t = messages[currentLang()];
+    const item = {
+      text: state.text || ' ',
+      color: state.color,
+      widthMm: state.widthMm,
+      craft: state.craft
+    };
+    try {
+      const blob = await window.EmbossRender.renderTransparentPngBlob(item.text, {
+        color: item.color,
+        widthMm: item.widthMm,
+        craft: item.craft
+      });
+      if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast(t.toastPngCopied);
+          return;
+        } catch {}
+      }
+      // Graceful fallback to file download if ClipboardItem image copy is unsupported
+      triggerBlobDownload(blob, `emboss-label-${safeSlug(item.text)}.png`);
+      showToast(t.toastPngSaved);
+    } catch {
+      showErrorBanner();
+    }
+  };
+
   el('exportPng').onclick = () => {
     downloadSinglePng({
       text: state.text || ' ',
@@ -979,6 +1098,22 @@
   };
 
   // --- Share Button (R053, client-side # fragment only) ---
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   el('shareBtn').onclick = async () => {
     const t = messages[currentLang()];
     const base = location.protocol === 'file:'
@@ -1002,8 +1137,11 @@
       await navigator.clipboard.writeText(shareUrl);
       showToast(t.toastCopied);
     } catch {
-      // Fallback: copy prompt / temporary selectable readout
-      showToast(shareUrl);
+      if (fallbackCopyText(shareUrl)) {
+        showToast(t.toastCopied);
+      } else {
+        showToast(shareUrl, null, { wrap: true, duration: 6000 });
+      }
     }
   };
 
