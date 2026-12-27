@@ -64,3 +64,5 @@ node tools/publish-app.mjs emboss-label --publish --queue
 
 ## 已知限制與下一步
 - iPhone／iPad 靜音模式會靜音 Web Audio 音效；實體手指旋轉手感、Safari 主畫面安裝與真實印表機 100% 縮放列印待實機驗收。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
