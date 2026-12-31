@@ -98,7 +98,8 @@ const messages = {
     "copyPng": "Copy PNG",
     "copyPngLabel": "Copy transparent PNG to clipboard",
     "toastPngCopied": "Transparent PNG copied",
-    "toastMaxLen": "Reached 48-character limit"
+    "toastMaxLen": "Reached 48-character limit",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -197,7 +198,8 @@ const messages = {
     "copyPng": "複製 PNG",
     "copyPngLabel": "複製透明 PNG 至剪貼簿",
     "toastPngCopied": "已複製透明 PNG 貼紙",
-    "toastMaxLen": "已達 48 字上限"
+    "toastMaxLen": "已達 48 字上限",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -296,7 +298,8 @@ const messages = {
     "copyPng": "复制 PNG",
     "copyPngLabel": "复制透明 PNG 到剪贴板",
     "toastPngCopied": "已复制透明 PNG 贴纸",
-    "toastMaxLen": "已达 48 字上限"
+    "toastMaxLen": "已达 48 字上限",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -395,7 +398,8 @@ const messages = {
     "copyPng": "PNGコピー",
     "copyPngLabel": "透過 PNG をクリップボードにコピー",
     "toastPngCopied": "透過 PNG をコピーしました",
-    "toastMaxLen": "48文字の上限に達しました"
+    "toastMaxLen": "48文字の上限に達しました",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -494,7 +498,8 @@ const messages = {
     "copyPng": "PNG 복사",
     "copyPngLabel": "투명 PNG를 클립보드에 복사",
     "toastPngCopied": "투명 PNG 복사됨",
-    "toastMaxLen": "최대 48자 제한에 도달했습니다"
+    "toastMaxLen": "최대 48자 제한에 도달했습니다",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -593,7 +598,8 @@ const messages = {
     "copyPng": "Copiar PNG",
     "copyPngLabel": "Copiar PNG transparente al portapapeles",
     "toastPngCopied": "PNG transparente copiado",
-    "toastMaxLen": "Límite de 48 caracteres alcanzado"
+    "toastMaxLen": "Límite de 48 caracteres alcanzado",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -692,7 +698,8 @@ const messages = {
     "copyPng": "Copiar PNG",
     "copyPngLabel": "Copiar PNG transparente para a área de transferência",
     "toastPngCopied": "PNG transparente copiado",
-    "toastMaxLen": "Limite de 48 caracteres atingido"
+    "toastMaxLen": "Limite de 48 caracteres atingido",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -791,7 +798,8 @@ const messages = {
     "copyPng": "Copier PNG",
     "copyPngLabel": "Copier le PNG transparent",
     "toastPngCopied": "PNG transparent copié",
-    "toastMaxLen": "Limite de 48 caractères atteinte"
+    "toastMaxLen": "Limite de 48 caractères atteinte",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -890,7 +898,8 @@ const messages = {
     "copyPng": "PNG kopieren",
     "copyPngLabel": "Transparentes PNG kopieren",
     "toastPngCopied": "Transparentes PNG kopiert",
-    "toastMaxLen": "Limit von 48 Zeichen erreicht"
+    "toastMaxLen": "Limit von 48 Zeichen erreicht",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -989,7 +998,8 @@ const messages = {
     "copyPng": "Copia PNG",
     "copyPngLabel": "Copia PNG trasparente negli appunti",
     "toastPngCopied": "PNG trasparente copiato",
-    "toastMaxLen": "Limite di 48 caratteri raggiunto"
+    "toastMaxLen": "Limite di 48 caratteri raggiunto",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -1088,7 +1098,8 @@ const messages = {
     "copyPng": "Копировать PNG",
     "copyPngLabel": "Копировать прозрачный PNG",
     "toastPngCopied": "Прозрачный PNG скопирован",
-    "toastMaxLen": "Достигнут лимит в 48 символов"
+    "toastMaxLen": "Достигнут лимит в 48 символов",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -1187,7 +1198,8 @@ const messages = {
     "copyPng": "PNG Kopyala",
     "copyPngLabel": "Şeffaf PNG panoya kopyala",
     "toastPngCopied": "Şeffaf PNG kopyalandı",
-    "toastMaxLen": "48 karakter sınırına ulaşıldı"
+    "toastMaxLen": "48 karakter sınırına ulaşıldı",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -1286,7 +1298,8 @@ const messages = {
     "copyPng": "نسخ PNG",
     "copyPngLabel": "نسخ PNG شفاف إلى الحافظة",
     "toastPngCopied": "تم نسخ PNG شفاف",
-    "toastMaxLen": "تم بلوغ حد 48 حرفاً"
+    "toastMaxLen": "تم بلوغ حد 48 حرفاً",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1385,7 +1398,8 @@ const messages = {
     "copyPng": "PNG कॉपी",
     "copyPngLabel": "पारदर्शी PNG क्लिपबोर्ड पर कॉपी करें",
     "toastPngCopied": "पारदर्शी PNG कॉपी हुआ",
-    "toastMaxLen": "48 अक्षरों की सीमा पूरी हुई"
+    "toastMaxLen": "48 अक्षरों की सीमा पूरी हुई",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -1484,7 +1498,8 @@ const messages = {
     "copyPng": "PNG কপি",
     "copyPngLabel": "স্বচ্ছ PNG ক্লিপবোর্ডে কপি করুন",
     "toastPngCopied": "স্বচ্ছ PNG কপি হয়েছে",
-    "toastMaxLen": "৪৮ অক্ষরের সীমা পূর্ণ হয়েছে"
+    "toastMaxLen": "৪৮ অক্ষরের সীমা পূর্ণ হয়েছে",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1583,7 +1598,8 @@ const messages = {
     "copyPng": "Salin PNG",
     "copyPngLabel": "Salin PNG transparan ke papan klip",
     "toastPngCopied": "PNG transparan disalin",
-    "toastMaxLen": "Batas 48 karakter tercapai"
+    "toastMaxLen": "Batas 48 karakter tercapai",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1682,7 +1698,8 @@ const messages = {
     "copyPng": "Chép PNG",
     "copyPngLabel": "Sao chép PNG trong suốt",
     "toastPngCopied": "Đã chép PNG trong suốt",
-    "toastMaxLen": "Đã đạt giới hạn 48 ký tự"
+    "toastMaxLen": "Đã đạt giới hạn 48 ký tự",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -1781,7 +1798,8 @@ const messages = {
     "copyPng": "คัดลอก PNG",
     "copyPngLabel": "คัดลอก PNG โปร่งใสไปยังคลิปบอร์ด",
     "toastPngCopied": "คัดลอก PNG โปร่งใสแล้ว",
-    "toastMaxLen": "ครบขีดจำกัด 48 ตัวอักษรแล้ว"
+    "toastMaxLen": "ครบขีดจำกัด 48 ตัวอักษรแล้ว",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
